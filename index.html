@@ -4,43 +4,81 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 
-<title>AeroPress</title>
+<title>AeroPress Coffee Mate</title>
 
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#ffffff">
+<script src="https://unpkg.com/lucide@latest"></script>
 
 <style>
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
-    background: #FFFFFF;
+    background: rgb(247, 245, 240);
     color: #111111;
     margin: 0;
-    padding: 20px;
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: 24px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
   .container {
-    max-width: 420px;
+    width: min(100%, 393px);
     margin: 0 auto;
   }
 
   h1 {
-    font-family: Georgia, serif;
-    font-size: 28px;
-    margin-bottom: 4px;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1.1;
+    text-align: center;
+    margin: 0 0 24px;
+    color: #000;
   }
 
-  .sub {
-    color: #777;
+  .title {
+    text-align: center;
+  }
+
+  .icon {
+    width: 18px;
+    height: 18px;
+    color: #111;
+    flex: 0 0 auto;
+  }
+
+  .recipes {
+    display: flex;
+    gap: 10px;
     margin-bottom: 20px;
   }
 
-  .editable {
+  .recipe-btn {
+    flex: 1;
+    background: #EAEAEA;
+    color: #111;
+    border: none;
+    padding: 8px;
+    font-size: 14px;
+    border-radius: 4px;
     cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
   }
 
-  .editable:focus {
-    outline: none;
-    border-bottom: 1px solid #111;
+  .recipe-btn.active {
+    background: #111;
+    color: #fff;
+  }
+
+  .recipe-btn.active .icon {
+    color: #fff;
   }
 
   .block {
@@ -53,7 +91,24 @@
   .row {
     display: flex;
     justify-content: space-between;
+    align-items: center;
+    gap: 12px;
     margin-bottom: 8px;
+  }
+
+  .row:last-child {
+    margin-bottom: 0;
+  }
+
+  .label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .value {
+    text-align: right;
+    font-weight: 600;
   }
 
   .btn {
@@ -64,12 +119,28 @@
     padding: 16px;
     font-size: 16px;
     border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .btn .icon {
+    color: #fff;
   }
 
   .timer-view {
     display: none;
     text-align: center;
-    margin-top: 100px;
+    width: min(100%, 393px);
+    margin: 0 auto;
+  }
+
+  .timer-icon {
+    width: 38px;
+    height: 38px;
+    color: #111;
+    margin-bottom: 12px;
   }
 
   .timer {
@@ -94,20 +165,52 @@
 <body>
 
 <div class="container" id="dashboard">
-  <h1 contenteditable="true" class="editable" id="coffeeName"></h1>
-  <div contenteditable="true" class="sub editable" id="roast"></div>
-
-  <div class="block">
-    <div class="row"><span>Dose</span><span contenteditable="true" class="editable" id="dose"></span></div>
-    <div class="row"><span>Grind</span><span contenteditable="true" class="editable" id="grind"></span></div>
-    <div class="row"><span>Temp</span><span contenteditable="true" class="editable" id="temp"></span></div>
-    <div class="row"><span>Water</span><span contenteditable="true" class="editable" id="water"></span></div>
+  <div class="title">
+    <h1>Coffee Mate</h1>
   </div>
 
-  <button class="btn" onclick="start()">Start Brew</button>
+  <div class="recipes">
+    <button id="btn-espresso" class="recipe-btn" onclick="setRecipe('espresso')">
+      <i class="icon" data-lucide="cylinder"></i>
+      <span>Espresso</span>
+    </button>
+    <button id="btn-filter" class="recipe-btn active" onclick="setRecipe('filter')">
+      <i class="icon" data-lucide="droplets"></i>
+      <span>Filter</span>
+    </button>
+    <button id="btn-x2" class="recipe-btn" onclick="setRecipe('x2')">
+      <i class="icon" data-lucide="users"></i>
+      <span>x 2</span>
+    </button>
+  </div>
+
+  <div class="block">
+    <div class="row">
+      <span class="label"><i class="icon" data-lucide="bean"></i>Dose</span>
+      <span class="value" id="dose"></span>
+    </div>
+    <div class="row">
+      <span class="label"><i class="icon" data-lucide="settings-2"></i>Grind</span>
+      <span class="value" id="grind"></span>
+    </div>
+    <div class="row">
+      <span class="label"><i class="icon" data-lucide="thermometer"></i>Temp</span>
+      <span class="value" id="temp"></span>
+    </div>
+    <div class="row">
+      <span class="label"><i class="icon" data-lucide="droplets"></i>Water</span>
+      <span class="value" id="water"></span>
+    </div>
+  </div>
+
+  <button class="btn" onclick="start()">
+    <i class="icon" data-lucide="timer"></i>
+    <span>Start Brew</span>
+  </button>
 </div>
 
 <div class="timer-view" id="timerView">
+  <i class="timer-icon" data-lucide="timer"></i>
   <div class="timer" id="timer">1:30</div>
   <div class="action" id="actionText">Pour & Steep</div>
   <div class="link" onclick="reset()">Cancel</div>
@@ -115,12 +218,16 @@
 
 <script>
 const defaults = {
-  coffeeName: "House Beans",
-  roast: "Medium Roast",
   dose: "15g",
   grind: "14",
   temp: "90°C",
   water: "250g"
+};
+
+const recipes = {
+  espresso: { dose: "18g", grind: "12 clicks", temp: "99°C", water: "90g", time: 90 },
+  filter: { dose: "15g", grind: "14", temp: "90°C", water: "250g", time: 90 },
+  x2: { dose: "30g", grind: "18", temp: "90°C", water: "500g", time: 120 }
 };
 
 function load() {
@@ -128,6 +235,12 @@ function load() {
     const saved = localStorage.getItem(key);
     document.getElementById(key).innerText = saved || defaults[key];
   });
+
+  const currentDose = document.getElementById("dose").innerText;
+  document.querySelectorAll(".recipe-btn").forEach(b => b.classList.remove("active"));
+  if (currentDose === recipes.espresso.dose) document.getElementById("btn-espresso").classList.add("active");
+  else if (currentDose === recipes.x2.dose) document.getElementById("btn-x2").classList.add("active");
+  else document.getElementById("btn-filter").classList.add("active");
 }
 
 function save(id) {
@@ -135,18 +248,25 @@ function save(id) {
   localStorage.setItem(id, value);
 }
 
-document.querySelectorAll(".editable").forEach(el => {
-  el.addEventListener("blur", () => save(el.id));
+function setRecipe(type) {
+  const r = recipes[type];
+  document.getElementById("dose").innerText = r.dose;
+  document.getElementById("grind").innerText = r.grind;
+  document.getElementById("temp").innerText = r.temp;
+  document.getElementById("water").innerText = r.water;
+  duration = r.time;
 
-  el.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      el.blur();
-    }
-  });
-});
+  save("dose");
+  save("grind");
+  save("temp");
+  save("water");
+  localStorage.setItem("duration", r.time);
 
-let duration = 90;
+  document.querySelectorAll(".recipe-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById("btn-" + type).classList.add("active");
+}
+
+let duration = parseInt(localStorage.getItem("duration")) || 90;
 let interval;
 
 function start() {
@@ -183,6 +303,9 @@ if ('serviceWorker' in navigator) {
 
 // init
 load();
+if (window.lucide) {
+  lucide.createIcons();
+}
 </script>
 
 </body>
