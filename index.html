@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+<title>AeroPress</title>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ffffff">
+
+<style>
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+    background: #FFFFFF;
+    color: #111111;
+    margin: 0;
+    padding: 20px;
+  }
+
+  .container {
+    max-width: 420px;
+    margin: 0 auto;
+  }
+
+  h1 {
+    font-family: Georgia, serif;
+    font-size: 28px;
+    margin-bottom: 4px;
+  }
+
+  .sub {
+    color: #777;
+    margin-bottom: 20px;
+  }
+
+  .editable {
+    cursor: pointer;
+  }
+
+  .editable:focus {
+    outline: none;
+    border-bottom: 1px solid #111;
+  }
+
+  .block {
+    border: 1px solid #EAEAEA;
+    border-radius: 4px;
+    padding: 16px;
+    margin-bottom: 20px;
+  }
+
+  .row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  .btn {
+    width: 100%;
+    background: #111;
+    color: #fff;
+    border: none;
+    padding: 16px;
+    font-size: 16px;
+    border-radius: 4px;
+  }
+
+  .timer-view {
+    display: none;
+    text-align: center;
+    margin-top: 100px;
+  }
+
+  .timer {
+    font-size: 64px;
+    font-weight: bold;
+  }
+
+  .action {
+    margin-top: 10px;
+    color: #777;
+  }
+
+  .link {
+    margin-top: 40px;
+    color: #777;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+</style>
+</head>
+
+<body>
+
+<div class="container" id="dashboard">
+  <h1 contenteditable="true" class="editable" id="coffeeName"></h1>
+  <div contenteditable="true" class="sub editable" id="roast"></div>
+
+  <div class="block">
+    <div class="row"><span>Dose</span><span contenteditable="true" class="editable" id="dose"></span></div>
+    <div class="row"><span>Grind</span><span contenteditable="true" class="editable" id="grind"></span></div>
+    <div class="row"><span>Temp</span><span contenteditable="true" class="editable" id="temp"></span></div>
+    <div class="row"><span>Water</span><span contenteditable="true" class="editable" id="water"></span></div>
+  </div>
+
+  <button class="btn" onclick="start()">Start Brew</button>
+</div>
+
+<div class="timer-view" id="timerView">
+  <div class="timer" id="timer">1:30</div>
+  <div class="action" id="actionText">Pour & Steep</div>
+  <div class="link" onclick="reset()">Cancel</div>
+</div>
+
+<script>
+const defaults = {
+  coffeeName: "House Beans",
+  roast: "Medium Roast",
+  dose: "15g",
+  grind: "14",
+  temp: "90°C",
+  water: "250g"
+};
+
+function load() {
+  Object.keys(defaults).forEach(key => {
+    const saved = localStorage.getItem(key);
+    document.getElementById(key).innerText = saved || defaults[key];
+  });
+}
+
+function save(id) {
+  const value = document.getElementById(id).innerText;
+  localStorage.setItem(id, value);
+}
+
+document.querySelectorAll(".editable").forEach(el => {
+  el.addEventListener("blur", () => save(el.id));
+
+  el.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      el.blur();
+    }
+  });
+});
+
+let duration = 90;
+let interval;
+
+function start() {
+  document.getElementById("dashboard").style.display = "none";
+  document.getElementById("timerView").style.display = "block";
+
+  let time = duration;
+
+  interval = setInterval(() => {
+    let min = Math.floor(time / 60);
+    let sec = time % 60;
+    document.getElementById("timer").innerText =
+      `${min}:${sec < 10 ? "0" : ""}${sec}`;
+
+    if (time <= 0) {
+      clearInterval(interval);
+      document.getElementById("actionText").innerText = "Press & Enjoy";
+    }
+
+    time--;
+  }, 1000);
+}
+
+function reset() {
+  clearInterval(interval);
+  document.getElementById("timerView").style.display = "none";
+  document.getElementById("dashboard").style.display = "block";
+}
+
+// service worker
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js');
+}
+
+// init
+load();
+</script>
+
+</body>
+</html>
